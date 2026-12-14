@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ea580c" />
+  <title>ReelTrex — Smart Highlight Reels</title>
+  <link rel="manifest" href="/manifest.webmanifest?v=16" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png?v=16" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=16" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png?v=16" />
+  <link rel="shortcut icon" href="/favicon.png?v=16" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/static/styles.css?v=16" />
+</head>
+<body>
+  <div class="bg-watermark" aria-hidden="true"></div>
+
+  <div class="site-wrap">
+    <header class="site-header">
+      <a href="#home" class="logo" id="home-logo">
+        <img src="/static/logo.png?v=16" alt="ReelTrex logo" class="logo-img" />
+        <span class="logo-text">ReelTrex</span>
+      </a>
+
+      <div class="header-right">
+        <button type="button" id="install-app-btn" class="btn btn-secondary btn-sm">
+          Install App
+        </button>
+        <div class="live-status" id="live-pill">
+          <span class="pulse-dot"></span>
+          <span id="status-text">Ready</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="install-help" class="banner banner-info is-hidden"></div>
+
+    <!-- PAGE 1: LANDING & HOW TO USE -->
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <p class="kicker">Video Highlight & Reel Builder</p>
+        <h1 class="hero-title">
+          Cut hours of footage into a <em>sharp highlight reel</em> in minutes.
+        </h1>
+        <p class="hero-lead">
+          Upload multiple local videos or paste clip links. ReelTrex scores speech relevance,
+          factual clarity, motion, and shot cuts to assemble a clean reel with synced captions—then
+          keeps server files available for 1 minute after rendering before deleting them automatically.
+        </p>
+
+        <div class="hero-cta-row">
+          <button type="button" class="btn btn-primary" data-goto="studio">
+            Go to Reel Studio
+          </button>
+          <button type="button" class="btn btn-secondary" data-goto="demo">
+            Go to Demo
+          </button>
+        </div>
+
+        <div class="hero-strip">
+          <span>Multi-video input</span>
+          <span>·</span>
+          <span>Auto subtitles & Whisper</span>
+          <span>·</span>
+          <span>1-min download timer & auto delete</span>
+        </div>
+      </div>
+
+      <div class="section-block">
+        <div class="section-heading">
+          <h2>How to use ReelTrex</h2>
+          <p>Three steps from raw clips to a finished reel.</p>
+        </div>
+
+        <ol class="steps-list">
+          <li>
+            <span class="step-badge">01</span>
+            <div>
+              <h3>Add your videos or clip links</h3>
+              <p>
+                Open <strong>Reel Studio</strong>, pick one or several local video files (plus an
+                optional <code>.srt</code> or <code>.vtt</code>), or paste clip links one per line.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="step-badge">02</span>
+            <div>
+              <h3>Adjust reel length & balance if needed</h3>
+              <p>
+                Leave settings on Auto for quick results, or set a target reel duration, min/max clip
+                length, Whisper model, and speech-vs-visual weight.
+              </p>
+            </div>
+          </li>
+          <li>
+            <span class="step-badge">03</span>
+            <div>
+              <h3>Watch, jump by moment & download</h3>
+              <p>
+                Preview the rendered reel, click any moment in the timeline table to seek, and
+                download within the 1-minute timer before server files are deleted automatically.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- PAGE 2: DEMO -->
+    <section id="page-demo" class="page">
+      <div class="subpage-nav">
+        <button type="button" class="btn btn-ghost" data-back>Go Back</button>
+        <button type="button" class="btn btn-primary" data-goto="studio">Go to Reel Studio</button>
+      </div>
+
+      <div class="surface">
+        <div class="surface-top">
+          <div>
+            <p class="kicker">Live Sample Preview</p>
+            <h2>How ReelTrex picks and sequences moments</h2>
+            <p class="muted">
+              Example output from a 240s broadcast excerpt compressed into a 59.6s reel across 3 moments.
+            </p>
+          </div>
+          <div class="pill-metrics" id="demo-metrics"></div>
+        </div>
+
+        <div class="timeline-visual" aria-label="Reel timeline preview">
+          <div class="timeline-header">
+            <span>Selected Reel Timeline (0:00 → 1:00)</span>
+            <span id="demo-active-score" class="mono-sm">Select a segment below</span>
+          </div>
+          <div class="timeline-track" id="demo-timeline-track"></div>
+          <p class="timeline-caption" id="demo-active-info">
+            Click any moment row or timeline block to inspect its timing and transcript.
+          </p>
+        </div>
+
+        <div class="table-card">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Source</th>
+                <th>Reel</th>
+                <th>Score</th>
+                <th>Speech</th>
+                <th>Visual</th>
+                <th>Transcript</th>
+              </tr>
+            </thead>
+            <tbody id="demo-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: REEL STUDIO -->
+    <section id="page-studio" class="page">
+      <div class="subpage-nav">
+        <button type="button" class="btn btn-ghost" data-back>Go Back</button>
+        <button type="button" class="btn btn-secondary" data-goto="demo">Go to Demo</button>
+      </div>
+
+      <div class="studio-layout">
+        <aside class="surface studio-controls">
+          <div class="segmented" role="tablist">
+            <button type="button" class="seg-btn active" data-mode="local">Local Videos</button>
+            <button type="button" class="seg-btn" data-mode="archive">Clip Links</button>
+          </div>
+
+          <form id="reel-form">
+            <div id="panel-local" class="mode-panel">
+              <div class="form-group">
+                <label for="video-files">Video files (select one or multiple)</label>
+                <input id="video-files" type="file" accept="video/*" multiple />
+                <div id="selected-files-list" class="file-pills"></div>
+              </div>
+
+              <div class="form-group">
+                <label for="captions-file">Subtitle file (.srt or .vtt, optional)</label>
+                <input id="captions-file" type="file" accept=".srt,.vtt,text/plain" />
+              </div>
+            </div>
+
+            <div id="panel-archive" class="mode-panel is-hidden">
+              <div class="label-row">
+                <label for="archive-links">Clip URLs (one per line, up to 60s each)</label>
+                <button type="button" id="load-example" class="inline-link">Load example</button>
+              </div>
+              <textarea
+                id="archive-links"
+                rows="4"
+                placeholder="Leave blank to run the built-in example clips"
+              ></textarea>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="tuning-grid">
+              <div class="form-group">
+                <label for="budget">Budget (sec)</label>
+                <input id="budget" type="number" step="0.5" min="0.5" placeholder="Auto" />
+              </div>
+              <div class="form-group">
+                <label for="min-clip">Min clip (sec)</label>
+                <input id="min-clip" type="number" step="0.5" min="0.5" placeholder="Auto" />
+              </div>
+              <div class="form-group">
+                <label for="max-clip">Max clip (sec)</label>
+                <input id="max-clip" type="number" step="0.5" min="0.5" placeholder="Auto" />
+              </div>
+              <div class="form-group">
+                <label for="transcribe">Audio captions</label>
+                <select id="transcribe">
+                  <option value="">Auto (subtitles / tiny.en)</option>
+                  <option value="tiny.en">Whisper tiny.en</option>
+                  <option value="base.en">Whisper base.en</option>
+                  <option value="small.en">Whisper small.en</option>
+                </select>
+              </div>
+              <div class="form-group full-span">
+                <div class="label-row">
+                  <label for="visual-weight">Visual weight</label>
+                  <span id="visual-weight-label" class="mono-sm">0.20</span>
+                </div>
+                <input
+                  id="visual-weight"
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value="0.20"
+                />
+              </div>
+            </div>
+
+            <button type="submit" id="submit-btn" class="btn btn-primary btn-block">
+              Generate Reel
+            </button>
+          </form>
+        </aside>
+
+        <div class="surface studio-output">
+          <div id="error-box" class="banner banner-error is-hidden"></div>
+          <div id="info-box" class="banner banner-info is-hidden"></div>
+
+          <div id="progress-box" class="progress-wrap is-hidden">
+            <div class="progress-meta">
+              <span id="progress-stage">Preparing input video...</span>
+              <span id="progress-pct" class="mono-sm">5%</span>
+            </div>
+            <div class="progress-bar">
+              <div id="progress-fill" class="progress-fill" style="width: 5%;"></div>
+            </div>
+          </div>
+
+          <div id="empty-state" class="placeholder-box">
+            <h3>Your generated reel will appear here</h3>
+            <p>
+              Select local videos or clip links on the left and click <strong>Generate Reel</strong>.
+              Once finished, you have 1 minute to download before server files are deleted.
+            </p>
+          </div>
+
+          <div id="results" class="is-hidden">
+            <div class="result-bar">
+              <div>
+                <h2 id="run-title">Reel Output</h2>
+                <p id="caption-source-note" class="muted"></p>
+              </div>
+              <div class="action-group">
+                <a id="dl-reel" class="btn btn-primary btn-sm" download>Download MP4</a>
+                <a id="dl-srt" class="btn btn-secondary btn-sm" download>SRT</a>
+                <a id="dl-json" class="btn btn-secondary btn-sm" download>JSON</a>
+                <a id="dl-input" class="btn btn-secondary btn-sm is-hidden" download>Input MP4</a>
+                <button type="button" id="purge-btn" class="btn btn-ghost btn-sm">
+                  Delete Now
+                </button>
+              </div>
+            </div>
+
+            <div class="timer-banner" id="timer-banner">
+              <span id="timer-text">Server auto-delete timer:</span>
+              <strong id="countdown-label" class="mono-sm">01:00</strong>
+            </div>
+
+            <div id="expired-panel" class="expired-box is-hidden">
+              <div>
+                <strong>Session files cleared</strong>
+                <p class="muted">
+                  Returning to default workspace in <strong id="reset-countdown-label" class="mono-sm">00:30</strong>.
+                </p>
+              </div>
+              <button type="button" id="new-reel-btn" class="btn btn-primary btn-sm">
+                Generate New Reel
+              </button>
+            </div>
+
+            <div class="pill-metrics" id="metrics"></div>
+
+            <div class="video-box">
+              <video id="reel-player" controls playsinline preload="metadata"></video>
+            </div>
+
+            <div class="table-heading">
+              <h3>Selected Moments</h3>
+              <span class="muted">Click any row to seek</span>
+            </div>
+
+            <div class="table-card">
+              <table>
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Source</th>
+                    <th>Reel</th>
+                    <th>Score</th>
+                    <th>Speech</th>
+                    <th>Visual</th>
+                    <th>Transcript</th>
+                  </tr>
+                </thead>
+                <tbody id="segments-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="/static/app.js?v=16"></script>
+</body>
+</html>

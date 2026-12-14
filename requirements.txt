@@ -1,0 +1,6 @@
+av
+numpy
+faster-whisper
+fastapi
+uvicorn[standard]
+python-multipart
